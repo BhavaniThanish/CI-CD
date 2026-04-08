@@ -1,0 +1,61 @@
+name: Secure CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main", "develop" ]
+  pull_request:
+    branches: [ "main", "develop" ]
+
+jobs:
+  build-test-security:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout Code
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+
+      # 2. Setup Environment (Generic Example)
+      - name: Setup Runtime
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      # 3. Install Dependencies
+      - name: Install Dependencies
+        run: |
+          npm install
+
+      # 4. Build Step
+      - name: Build Application
+        run: |
+          npm run build
+
+      # 5. Run Tests
+      - name: Run Tests
+        run: |
+          npm test
+
+      # 6. Lint / Code Quality Check
+      - name: Lint Code
+        run: |
+          npm run lint
+
+      # 7. Security Check (Dependency Scan)
+      - name: Security Audit
+        run: |
+          npm audit --audit-level=high
+
+      # 8. Fail Condition (handled automatically)
+      # If any above step fails → pipeline stops
+
+  deploy:
+    needs: build-test-security
+    runs-on: ubuntu-latest
+
+    if: success()   # Only run if previous job passed
+
+    steps:
+      - name: Deploy Application
+        run: |
+          echo "Deploying application..."
